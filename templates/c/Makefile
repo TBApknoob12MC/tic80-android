@@ -13,7 +13,8 @@ WASM_OPT_FLAGS = -Oz --zero-filled-memory --strip-producers
 DEBUG = 0
 
 # Compilation flags
-CFLAGS = -W -Wall -Wextra -Werror -Wno-unused -Wconversion -Wsign-conversion -MMD -MP -fno-exceptions
+# VRAM starts at address 0: keep stores there and silence nonnull warnings.
+CFLAGS = -W -Wall -Wextra -Werror -Wno-unused -Wconversion -Wsign-conversion -MMD -MP -fno-exceptions -Wno-nonnull -fno-delete-null-pointer-checks
 ifeq ($(DEBUG), 1)
 	CFLAGS += -DDEBUG -O0 -g
 else
@@ -21,8 +22,10 @@ else
 endif
 
 # Linker flags
-LDFLAGS = -Wl,-zstack-size=8192,--no-entry,--import-memory -mexec-model=reactor \
-	-Wl,--initial-memory=262144,--max-memory=262144,--global-base=98304
+# TIC-80 reserves the first 96 KiB of linear memory, so reserve that space
+# inside the stack region and leave 8 KiB of actual stack above it.
+LDFLAGS = -Wl,-zstack-size=106496,--stack-first,--no-entry,--import-memory -mexec-model=reactor \
+	-Wl,--initial-memory=262144,--max-memory=262144
 ifeq ($(DEBUG), 1)
 	LDFLAGS += -Wl,--export-all,--no-gc-sections
 else

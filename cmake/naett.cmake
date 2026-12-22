@@ -2,7 +2,9 @@
 # naett
 ################################
 
-if(NOT RPI AND NOT NINTENDO_3DS AND NOT EMSCRIPTEN AND NOT BAREMETALPI)
+if(NINTENDO_3DS OR NINTENDO_SWITCH OR EMSCRIPTEN OR BAREMETALPI)
+    set(USE_NAETT FALSE)
+else()
     set(USE_NAETT TRUE)
 endif()
 
@@ -29,6 +31,11 @@ if(PREFER_SYSTEM_LIBRARIES)
     else()
         message(WARNING "System library naett not found")
     endif()
+endif()
+
+# A desktop build that lost curl has no network layer at all, and the client only reports "file downloading error" (issue #3033).
+if(LINUX AND NOT USE_NAETT)
+    message(WARNING "no libcurl: this build has no network, so every download fails with \"file downloading error\" (export html/win/mac, the carts browser). Install the curl dev package (libcurl4-openssl-dev on Debian/Ubuntu).")
 endif()
 
 if(USE_NAETT)

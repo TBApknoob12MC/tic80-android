@@ -20,7 +20,11 @@ if(BUILD_WITH_MOON)
     add_library(lpeg STATIC ${LPEG_SRC})
     target_include_directories(lpeg PRIVATE ${LUA_DIR})
 
-    add_library(moon ${TIC_RUNTIME} ${CMAKE_SOURCE_DIR}/src/api/moonscript.c)
+    if(NINTENDO_3DS)
+        target_compile_definitions(lpeg PUBLIC LUA_32BITS)
+    endif()
+
+    add_library(moon ${TIC_RUNTIME} ${CMAKE_SOURCE_DIR}/src/api/moonscript.c ${CMAKE_SOURCE_DIR}/src/api/moonoutline.c)
 
     if(NOT BUILD_STATIC)
         set_target_properties(moon PROPERTIES PREFIX "")

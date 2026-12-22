@@ -16,6 +16,8 @@
 Define the environment variable WASI_SDK_PATH; e.g., if you installed WASI
 into ```$HOME/wasi-sdk```, then ```export WASI_SDK_PATH=$HOME/wasi-sdk```.
 
+The default linker settings reserve TIC-80's first 96 KiB of linear memory by using a stack-first layout with `96 KiB + 8 KiB` of configured stack.
+
 Edit ```src/main.c``` to implement your game. You are of course free to
 organize your code in more than one C source file.
 
@@ -49,3 +51,23 @@ The script ```buildcart.sh``` does the above steps as a convenience.
 
 ## Additional Notes
 TIC-80 API functions that merely duplicate standard library functionality are not imported. Please use the `memcpy` and `memset` functions provided by the C standard library instead.
+
+The `time()` API is declared as `tic_time()` because the C library already has a `time()` function: call `tic_time()` in your game. The wasm import is still named `time`.
+
+## Alternative Build System
+
+You can use [Zig](https://ziglang.org/) to build this template.
+
+Install Zig 0.17 or above and run:
+
+```
+% zig build
+```
+
+The result will be in zig-out/bin/cart.wasm
+
+You can build and run your cart with:
+
+```
+% zig build run
+```
